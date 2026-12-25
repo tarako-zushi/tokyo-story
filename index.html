@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>TokyoStory</title>
+
+  <!-- iPhone ホーム画面追加（PWA）用設定 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TokyoStory" />
+  <meta name="theme-color" content="#000000" />
+
+  <!-- Google Fonts: Press Start 2P -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gb-black: #000000;
+      --gb-green: rgb(38, 255, 13); /* Color(red: 0.15, green: 1.0, blue: 0.05) */
+      --gb-white: #ffffff;
+      --gb-gray: rgb(107, 107, 107); /* Color(white: 0.42) */
+
+      /* ContentView.swift の調整値をそのまま反映 */
+      --top-title-size: 62px;
+      --top-btn-size: 22px;
+      --top-btn-height: 66px;
+      --top-credit-size: 13px;
+
+      --header-size: 38px;
+      --date-size: 28px;
+      --weekday-size: 20px;
+      --slot-size: 28px;
+      --bar-height: 82px;
+
+      --main-icon-size: 220px;
+      --arrow-left-size: 32px;
+      --arrow-right-size: 48px;
+      --temp-prob-size: 42px;
+
+      --sub-slot-size: 24px;
+      --sub-icon-size: 78px;
+      --sub-card-height: 126px;
+
+      --footer-size: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--gb-black);
+      color: var(--gb-green);
+      font-family: "Press Start 2P", monospace;
+      overflow: hidden;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      background-color: var(--gb-black);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* ===== トップ画面 ===== */
+    .top-screen {
+      align-items: center;
+      padding: 0 28px;
+    }
+    .spacer {
+      flex: 1;
+    }
+    .top-title {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      font-size: var(--top-title-size);
+      line-height: 1.05;
+      color: var(--gb-green);
+      padding-bottom: 44px;
+    }
+    .spot-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .spot-btn {
+      width: 100%;
+      height: var(--top-btn-height);
+      background-color: var(--gb-black);
+      color: var(--gb-green);
+      border: 3px solid var(--gb-green);
+      font-family: inherit;
+      font-size: var(--top-btn-size);
+      cursor: pointer;
+    }
+    .spot-btn.first {
+      background-color: var(--gb-green);
+      color: var(--gb-black);
+    }
+    .spot-btn:active {
+      opacity: 0.8;
+    }
+    .top-credit {
+      font-size: var(--top-credit-size);
+      color: var(--gb-white);
+      padding-bottom: 24px;
+    }
+
+    /* ===== メイン天気画面 ===== */
+    .main-header {
+      text-align: center;
+      font-size: var(--header-size);
+      padding-top: 24px;
+      padding-bottom: 16px;
+      color: var(--gb-green);
+    }
+
+    .info-bar {
+      display: flex;
+      width: 100%;
+    }
+    .date-box {
+      flex: 1;
+      height: var(--bar-height);
+      background-color: var(--gb-gray);
+      color: var(--gb-white);
+      border: none;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .date-box:active {
+      opacity: 0.85;
+    }
+    .date-text {
+      font-size: var(--date-size);
+    }
+    .weekday-text {
+      font-size: var(--weekday-size);
+    }
+    .slot-box {
+      flex: 1;
+      height: var(--bar-height);
+      background-color: var(--gb-green);
+      color: var(--gb-black);
+      border: none;
+      font-family: inherit;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: var(--slot-size);
+      cursor: pointer;
+      padding: 0;
+    }
+    .slot-box:active {
+      opacity: 0.85;
+    }
+
+    .center-area {
+      flex: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .arrow-btn {
+      background: none;
+      border: none;
+      color: var(--gb-green);
+      padding: 0 12px;
+      cursor: pointer;
+      line-height: 1;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+    .arrow-left {
+      font-size: var(--arrow-left-size);
+    }
+    .arrow-right {
+      font-size: var(--arrow-right-size);
+    }
+    .arrow-btn:active {
+      opacity: 0.6;
+    }
+    .main-icon-wrap {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .status-text-loading {
+      font-size: 20px;
+      color: var(--gb-green);
+    }
+    .status-text-error {
+      font-size: 14px;
+      color: var(--gb-white);
+    }
+
+    .temp-prob-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px 42px;
+      font-size: var(--temp-prob-size);
+      color: var(--gb-green);
+    }
+
+    .sub-cards-row {
+      display: flex;
+      gap: 12px;
+      padding: 0 12px 18px;
+    }
+    .sub-card {
+      flex: 1;
+      height: var(--sub-card-height);
+      background-color: var(--gb-green);
+      color: var(--gb-black);
+      border: none;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .sub-card:active {
+      opacity: 0.85;
+    }
+    .sub-card-label {
+      font-size: var(--sub-slot-size);
+    }
+    .sub-icon-placeholder {
+      width: var(--sub-icon-size);
+      height: var(--sub-icon-size);
+    }
+
+    .footer-btn {
+      background: none;
+      border: none;
+      color: var(--gb-green);
+      font-family: inherit;
+      font-size: var(--footer-size);
+      padding: 14px 0;
+      margin-bottom: 10px;
+      cursor: pointer;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- トップ画面 -->
+    <div id="topScreen" class="screen top-screen active">
+      <div class="spacer"></div>
+      <div class="top-title">
+        <span>Tokyo</span>
+        <span>Story</span>
+      </div>
+      <div class="spot-list" id="spotList"></div>
+      <div class="spacer"></div>
+      <div class="top-credit">© tarakozushi</div>
+    </div>
+
+    <!-- メイン天気画面 -->
+    <div id="mainScreen" class="screen">
+      <div class="main-header" id="spotNameHeader">Sano</div>
+
+      <div class="info-bar">
+        <button class="date-box" id="dateBoxBtn" title="タップで1日進む">
+          <div class="date-text" id="dateText">--|--</div>
+          <div class="weekday-text" id="weekdayText">---</div>
+        </button>
+        <button class="slot-box" id="slotBoxBtn" title="タップで次の時間帯へ">9-12</button>
+      </div>
+
+      <div class="center-area">
+        <button class="arrow-btn arrow-left" id="prevDayBtn" aria-label="前の日">◀</button>
+        <div class="main-icon-wrap" id="mainIconWrap"></div>
+        <button class="arrow-btn arrow-right" id="nextDayBtn" aria-label="次の日">▶</button>
+      </div>
+
+      <div class="temp-prob-row">
+        <div id="tempText">--C°</div>
+        <div id="probText">--%</div>
+      </div>
+
+      <div class="sub-cards-row">
+        <button class="sub-card" id="prevSlotCard">
+          <div class="sub-card-label" id="prevSlotLabel">18-21</div>
+          <div id="prevSlotIcon"></div>
+        </button>
+        <button class="sub-card" id="nextSlotCard">
+          <div class="sub-card-label" id="nextSlotLabel">12-15</div>
+          <div id="nextSlotIcon"></div>
+        </button>
+      </div>
+
+      <button class="footer-btn" id="backToTopBtn">TokyoStory</button>
+    </div>
+  </div>
+
+  <script>
+    const SPOTS = [
+      { name: "Sano",     lat: 36.3145, lon: 139.5782 },
+      { name: "Oji",      lat: 35.7523, lon: 139.7380 },
+      { name: "Shinjuku", lat: 35.6938, lon: 139.7034 },
+      { name: "Tokyo.st", lat: 35.6940, lon: 139.7536 }
+    ];
+
+    const SLOTS = [
+      { id: 0, label: "9-12",  hour: 10 },
+      { id: 1, label: "12-15", hour: 13 },
+      { id: 2, label: "15-18", hour: 16 },
+      { id: 3, label: "18-21", hour: 19 }
+    ];
+
+    // ContentView.swift の 16x16 ドット絵アイコンをそのまま移植
+    const PIXEL_ICONS = {
+      sunny: [
+        ".......##.......",
+        ".......##.......",
+        "..##........##..",
+        "...#..####..#...",
+        "....########....",
+        "...##########...",
+        "...##.####.##...",
+        "##.##.####.##.##",
+        "...##########...",
+        "....########....",
+        "...#..####..#...",
+        "..##........##..",
+        ".......##.......",
+        ".......##.......",
+        "................",
+        "................"
+      ],
+      cloudy: [
+        "................",
+        "................",
+        "......#####.....",
+        ".....#######....",
+        "....##.....##...",
+        "..####......##..",
+        ".##..........###",
+        ".#............##",
+        "##............##",
+        "##............##",
+        ".##############.",
+        "..############..",
+        "................",
+        "................",
+        "................",
+        "................"
+      ],
+      rain: [
+        ".......##.......",
+        ".....######.....",
+        "...###.##.###...",
+        "..##..####..##..",
+        ".##############.",
+        "################",
+        ".......##.......",
+        ".......##.......",
+        ".......##.......",
+        "....#..##..#....",
+        "....#..##..#....",
+        ".......##..#....",
+        "....#..##.......",
+        "....#.###.......",
+        "......##........",
+        "................"
+      ],
+      snow: [
+        ".......#........",
+        ".....#.#.#......",
+        "......###.......",
+        ".#.#...#...#.#..",
+        "..#.#..#..#.#...",
+        ".#...#.#.#...#..",
+        "..#...###...#...",
+        "#######.#######.",
+        "..#...###...#...",
+        ".#...#.#.#...#..",
+        "..#.#..#..#.#...",
+        ".#.#...#...#.#..",
+        "......###.......",
+        ".....#.#.#......",
+        ".......#........",
+        "................"
+      ]
+    };
+
+    let currentSpot = SPOTS[0];
+    let dayOffset = 1;       // デフォルト：翌日（1）
+    let currentSlotIdx = 0;  // デフォルト：朝（9-12）
+    let weatherCache = {};
+    let isLoading = false;
+    let errorMessage = null;
+
+    function wmoToKind(code) {
+      if (code === 0 || code === 1) return "sunny";
+      if ([2, 3, 45, 48].includes(code)) return "cloudy";
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
+      return "rain";
+    }
+
+    function renderPixelIcon(kind, color, sizePx) {
+      const grid = PIXEL_ICONS[kind] || PIXEL_ICONS.cloudy;
+      let rects = "";
+      for (let y = 0; y < grid.length; y++) {
+        for (let x = 0; x < grid[y].length; x++) {
+          if (grid[y][x] === "#") {
+            rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${color}" />`;
+          }
+        }
+      }
+      return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
+    }
+
+    function getTokyoDate(offsetDays) {
+      const now = new Date();
+      const target = new Date(now.getTime() + offsetDays * 86400000);
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        weekday: "short"
+      }).formatToParts(target);
+
+      const map = {};
+      parts.forEach(p => map[p.type] = p.value);
+      return {
+        keyDate: `${map.year}-${map.month}-${map.day}`,
+        displayDate: `${parseInt(map.month, 10)}|${parseInt(map.day, 10)}`,
+        weekday: map.weekday.toUpperCase()
+      };
+    }
+
+    async function fetchWeather(spot) {
+      isLoading = true;
+      errorMessage = null;
+      weatherCache = {};
+      renderMainScreen();
+
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&hourly=temperature_2m,precipitation_probability,weathercode&timezone=Asia%2FTokyo&forecast_days=9`;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP error");
+        const data = await res.json();
+        const h = data.hourly;
+        const newCache = {};
+        for (let i = 0; i < h.time.length; i++) {
+          newCache[h.time[i]] = {
+            temp: Math.round(h.temperature_2m[i]),
+            prob: h.precipitation_probability[i],
+            kind: wmoToKind(h.weathercode[i])
+          };
+        }
+        weatherCache = newCache;
+      } catch (e) {
+        errorMessage = "LOAD ERROR";
+      }
+      isLoading = false;
+      renderMainScreen();
+    }
+
+    function getSlotWeather(offset, slotIdx) {
+      const d = getTokyoDate(offset);
+      const hh = String(SLOTS[slotIdx].hour).padStart(2, "0");
+      return weatherCache[`${d.keyDate}T${hh}:00`] || null;
+    }
+
+    function renderMainScreen() {
+      const d = getTokyoDate(dayOffset);
+      document.getElementById("spotNameHeader").textContent = currentSpot.name;
+      document.getElementById("dateText").textContent = d.displayDate;
+      document.getElementById("weekdayText").textContent = d.weekday;
+      document.getElementById("slotBoxBtn").textContent = SLOTS[currentSlotIdx].label;
+
+      const styles = getComputedStyle(document.documentElement);
+      const mainIconSize = parseInt(styles.getPropertyValue("--main-icon-size"), 10) || 220;
+      const subIconSize = parseInt(styles.getPropertyValue("--sub-icon-size"), 10) || 78;
+
+      const mainW = getSlotWeather(dayOffset, currentSlotIdx);
+      const mainIconWrap = document.getElementById("mainIconWrap");
+
+      if (isLoading) {
+        mainIconWrap.innerHTML = `<span class="status-text-loading">LOADING...</span>`;
+      } else if (mainW) {
+        mainIconWrap.innerHTML = renderPixelIcon(mainW.kind, "rgb(38, 255, 13)", mainIconSize);
+      } else if (errorMessage) {
+        mainIconWrap.innerHTML = `<span class="status-text-error">${errorMessage}</span>`;
+      } else {
+        mainIconWrap.innerHTML = `<span class="status-text-error">NO DATA</span>`;
+      }
+
+      document.getElementById("tempText").textContent = mainW ? `${mainW.temp}C°` : "--C°";
+      document.getElementById("probText").textContent = mainW ? `${mainW.prob}%` : "--%";
+
+      const prevIdx = (currentSlotIdx + 3) % 4;
+      const nextIdx = (currentSlotIdx + 1) % 4;
+
+      document.getElementById("prevSlotLabel").textContent = SLOTS[prevIdx].label;
+      document.getElementById("nextSlotLabel").textContent = SLOTS[nextIdx].label;
+
+      const prevW = getSlotWeather(dayOffset, prevIdx);
+      const nextW = getSlotWeather(dayOffset, nextIdx);
+
+      document.getElementById("prevSlotIcon").innerHTML = prevW
+        ? renderPixelIcon(prevW.kind, "#000000", subIconSize)
+        : `<div class="sub-icon-placeholder"></div>`;
+      document.getElementById("nextSlotIcon").innerHTML = nextW
+        ? renderPixelIcon(nextW.kind, "#000000", subIconSize)
+        : `<div class="sub-icon-placeholder"></div>`;
+    }
+
+    function cycleDay(forward) {
+      if (forward) {
+        dayOffset = (dayOffset % 7) + 1;
+      } else {
+        dayOffset = dayOffset === 1 ? 7 : dayOffset - 1;
+      }
+      renderMainScreen();
+    }
+
+    const spotListEl = document.getElementById("spotList");
+    SPOTS.forEach((spot, index) => {
+      const btn = document.createElement("button");
+      btn.className = index === 0 ? "spot-btn first" : "spot-btn";
+      btn.textContent = spot.name;
+      btn.addEventListener("click", () => {
+        currentSpot = spot;
+        dayOffset = 1;
+        currentSlotIdx = 0; // デフォルト: 9-12
+        document.getElementById("topScreen").classList.remove("active");
+        document.getElementById("mainScreen").classList.add("active");
+        fetchWeather(spot);
+      });
+      spotListEl.appendChild(btn);
+    });
+
+    document.getElementById("dateBoxBtn").addEventListener("click", () => cycleDay(true));
+    document.getElementById("slotBoxBtn").addEventListener("click", () => {
+      currentSlotIdx = (currentSlotIdx + 1) % 4;
+      renderMainScreen();
+    });
+    document.getElementById("prevDayBtn").addEventListener("click", () => cycleDay(false));
+    document.getElementById("nextDayBtn").addEventListener("click", () => cycleDay(true));
+
+    document.getElementById("prevSlotCard").addEventListener("click", () => {
+      currentSlotIdx = (currentSlotIdx + 3) % 4;
+      renderMainScreen();
+    });
+    document.getElementById("nextSlotCard").addEventListener("click", () => {
+      currentSlotIdx = (currentSlotIdx + 1) % 4;
+      renderMainScreen();
+    });
+
+    document.getElementById("backToTopBtn").addEventListener("click", () => {
+      document.getElementById("mainScreen").classList.remove("active");
+      document.getElementById("topScreen").classList.add("active");
+    });
+  </script>
+</body>
+</html>
